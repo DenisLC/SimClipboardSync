@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2D13E8BD2F7AAA0B00186FB8 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 2D13E8BC2F7AAA0B00186FB8 /* README.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		2D13E8AC2F7AA6D600186FB8 /* SimClipboardSync.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimClipboardSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D13E8BC2F7AAA0B00186FB8 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +37,7 @@
 		2D13E8A32F7AA6D600186FB8 = {
 			isa = PBXGroup;
 			children = (
+				2D13E8BC2F7AAA0B00186FB8 /* README.md */,
 				2D13E8AE2F7AA6D600186FB8 /* SimClipboardSync */,
 				2D13E8AD2F7AA6D600186FB8 /* Products */,
 			);
@@ -109,6 +115,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2D13E8BD2F7AAA0B00186FB8 /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
