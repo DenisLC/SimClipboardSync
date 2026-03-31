@@ -125,6 +125,12 @@ class ClipboardMonitor: ObservableObject {
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
         process.arguments = ["simctl", "pbcopy", "booted"]
         
+        // Ensure UTF-8 locale for the process
+        var environment = ProcessInfo.processInfo.environment
+        environment["LC_ALL"] = "en_US.UTF-8"
+        environment["LANG"] = "en_US.UTF-8"
+        process.environment = environment
+        
         let pipe = Pipe()
         process.standardInput = pipe
         
@@ -144,6 +150,12 @@ class ClipboardMonitor: ObservableObject {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
         process.arguments = ["simctl", "pbpaste", "booted"]
+        
+        // Ensure UTF-8 locale for the process
+        var environment = ProcessInfo.processInfo.environment
+        environment["LC_ALL"] = "en_US.UTF-8"
+        environment["LANG"] = "en_US.UTF-8"
+        process.environment = environment
         
         let pipe = Pipe()
         process.standardOutput = pipe
