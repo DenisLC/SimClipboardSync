@@ -3,12 +3,13 @@
 //  SimClipboardSync
 //
 //  Created by Amr Mohamed on 30/03/2026.
+//  Fixed by Gesbert Denis on 2026-03-31 - UTF-8 encoding, hash stability, atomic clipboard operations
 //
-
 
 import SwiftUI
 import AppKit
 import Combine
+import CommonCrypto
 
 @MainActor
 class ClipboardMonitor: ObservableObject {
@@ -26,15 +27,15 @@ class ClipboardMonitor: ObservableObject {
     private var simTimer: Timer?
     
     private var lastMacChangeCount: Int = 0
-    private var lastSyncedHash: Int = 0
-    private var lastSimHash: Int = 0
+    private var lastSyncedHash: String = ""
+    private var lastSimHash: String = ""
     private var isSyncing: Bool = false
     
     init() {
         // Initialize with current Mac clipboard state
         lastMacChangeCount = NSPasteboard.general.changeCount
         if let content = NSPasteboard.general.string(forType: .string) {
-            lastSyncedHash = content.hashValue
+            lastSyncedHash = sha256Hash(content)
         }
     }
     
@@ -42,8 +43,9 @@ class ClipboardMonitor: ObservableObject {
         // Reset state
         lastMacChangeCount = NSPasteboard.general.changeCount
         if let content = NSPasteboard.general.string(forType: .string) {
-            lastSyncedHash = content.hashValue
-            lastSimHash = content.hashValue
+            let hash = sha256Hash(content)
+            lastSyncedHash = hash
+            lastSimHash = hash
         }
         
         // Poll Mac clipboard every 0.5s (cheap)
@@ -83,7 +85,7 @@ class ClipboardMonitor: ObservableObject {
             return
         }
         
-        let contentHash = content.hashValue
+        let contentHash = sha256Hash(content)
         
         guard contentHash != lastSyncedHash else { return }
         
@@ -102,7 +104,7 @@ class ClipboardMonitor: ObservableObject {
             return
         }
         
-        let contentHash = content.hashValue
+        let contentHash = sha256Hash(content)
         
         // Skip if unchanged
         guard contentHash != lastSimHash else { return }
@@ -111,11 +113,10 @@ class ClipboardMonitor: ObservableObject {
         // Skip if this is content we just synced (loop prevention)
         guard contentHash != lastSyncedHash else { return }
         
-        // Sync to Mac
+        // Sync to Mac (atomic operation)
         isSyncing = true
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(content, forType: .string)
-        lastMacChangeCount = NSPasteboard.general.changeCount  // Prevent re-detection
+        setMacClipboard(content: content)
+        lastMacChangeCount = NSPasteboard.general.changeCount
         lastSyncedHash = contentHash
         isSyncing = false
     }
@@ -170,5 +171,26 @@ class ClipboardMonitor: ObservableObject {
         } catch {
             return nil
         }
+    }
+    
+    private func setMacClipboard(content: String) {
+        // Atomic clipboard operation - declare once, don't clear first
+        NSPasteboard.general.declareTypes([.string], owner: nil)
+        NSPasteboard.general.setString(content, forType: .string)
+    }
+    
+    /// Generate stable SHA256 hash for content comparison
+    /// Using SHA256 instead of hashValue ensures consistency across runs
+    private func sha256Hash(_ string: String) -> String {
+        guard let data = string.data(using: .utf8) else { return "" }
+        var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
+        
+#if os(macOS)
+        data.withUnsafeBytes { buffer in
+            _ = CC_SHA256(buffer.baseAddress, CC_LONG(data.count), &digest)
+        }
+#endif
+        
+        return digest.map { String(format: "%02hhx", $0) }.joined()
     }
 }
